@@ -900,6 +900,9 @@ static int regex_match_full(char *str, struct regex *r, int len)
 	if (!len)
 		return strcmp(str, r->pattern) == 0;
 
+	if (len < r->len)
+		return 0;
+
 	return strncmp(str, r->pattern, len) == 0;
 }
 
@@ -1416,6 +1419,11 @@ static int parse_pred(const char *str, void *data,
 
 	while (isspace(str[i]))
 		i++;
+
+	if (!str[i]) {
+		parse_error(pe, FILT_ERR_INVALID_FILTER, pos + i);
+		goto err_free;
+	}
 
 	s = i;
 
